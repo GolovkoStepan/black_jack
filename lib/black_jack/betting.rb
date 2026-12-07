@@ -8,6 +8,9 @@ module BlackJack
     def initialize(bet_per_step:)
       @bet_per_step = bet_per_step
       @pot = 0
+      # Ноль, а не nil: settle без place не должен падать.
+      @user_bet = 0
+      @comp_bet = 0
     end
 
     # Собрать ставки игроков в пот.
@@ -22,8 +25,8 @@ module BlackJack
     end
 
     # Распределить пот по итогам раунда.
-    # :double_bust (оба перебрали) — ставки возвращаются игрокам (settle_draw):
-    # победителя нет, пот между раундами не переносится.
+    # :dead_heat (ничья) и :double_bust (обоюдный перебор) — победителя нет:
+    # каждый игрок получает обратно свою фактическую ставку.
     def settle(winner, user, comp)
       case winner
       when :user
@@ -32,17 +35,16 @@ module BlackJack
       when :comp
         comp.account += pot
         @pot = 0
-      when :dead_heat
-        user.account += pot / 2
-        comp.account += pot / 2
-        @pot = 0
-      when :double_bust
-        settle_draw(user, comp)
+      when :dead_heat, :double_bust
+        return_stakes(user, comp)
       end
     end
 
-    # Вернуть ставки игрокам при обоюдном переборе.
-    def settle_draw(user, comp)
+    private
+
+    # Вернуть игрокам фактические ставки: при ничьей и обоюдном переборе
+    # никто не выиграл и не проиграл, пот обнуляется.
+    def return_stakes(user, comp)
       user.account += @user_bet
       comp.account += @comp_bet
       @pot = 0

@@ -25,7 +25,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 | `exe/black_jack` | Бинарник: `Settings.from_env` → `Runner.new(settings:, console:).start` |
 | `lib/black_jack/runner.rb` | Цикл игры: раунды, банкротство, «продолжить?». Паузы/очистка экрана — через `Console` |
 | `lib/black_jack/round.rb` | Один раунд: раздача, ходы, лимит 3 карт. Колода — через конструктор. После открытия игрока дилер доигрывает руку до 17 (или лимита 3 карт). Неизвестное действие → `ArgumentError` |
-| `lib/black_jack/betting.rb` | Ставки и пот. Каждый ставит фиксированную сумму, ограниченную его счётом; при обоюдном переборе фактические ставки возвращаются (`settle_draw`) |
+| `lib/black_jack/betting.rb` | Ставки и пот. Каждый ставит фиксированную сумму, ограниченную его счётом; при ничьей и обоюдном переборе фактические ставки возвращаются (`return_stakes`) |
 | `lib/black_jack/result_calculator.rb` | Чистая функция «счёт игрока / счёт дилера → исход» (`:user`/`:comp`/`:dead_heat`/`:double_bust`) |
 | `lib/black_jack/settings.rb` | `Data.define(:opening_account, :bet_per_step)` + `from_env` (дефолты 100/10). Единственный механизм конфигурирования |
 | `lib/black_jack/console.rb` | Тонкая обёртка над терминалом (`puts`/`select`/`yes?`/`keypress`/`clear`/`sleep`). Весь IO приложения — только через неё |
@@ -41,7 +41,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 - `# frozen_string_literal: true` в каждом файле.
 - RSpec: формат `documentation`, `--color`, `spec_helper` автоматически.
 - Rubocop: отключены `Style/Documentation`, все метрики (`ClassLength`, `MethodLength`, `BlockLength`, `AbcSize`, `Complexity`). Не включайте их обратно без обсуждения.
-- Правила игры описаны в README: дилер стоит на 17 и более (включая мягкий 17), возврат ставок при обоюдном переборе, pot не переносится между раундами, дилер доигрывает руку после открытия игрока.
+- Правила игры описаны в README: дилер стоит на 17 и более (включая мягкий 17), при ничьей и обоюдном переборе ставки возвращаются, pot не переносится между раундами, дилер доигрывает руку после открытия игрока.
 
 ## Gotchas
 
