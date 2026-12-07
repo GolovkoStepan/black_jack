@@ -183,6 +183,22 @@ RSpec.describe BlackJack::Game do
       end
     end
 
+    context 'when user busts and computer does not' do
+      it 'yields winner as :comp and adds bank to computer account' do
+        game.test_make_bets
+        initial_comp_account = game.comp.account
+        bank_amount = game.bank
+
+        allow(game.comp).to receive(:current_score).and_return(19)
+        allow(game.user).to receive(:current_score).and_return(24)
+
+        result = game.test_round_result
+
+        expect(result[:winner]).to eq(:comp)
+        expect(game.comp.account).to eq(initial_comp_account + bank_amount)
+      end
+    end
+
     context 'when it is a dead heat' do
       it 'yields winner as :dead_heat and splits bank' do
         game.test_make_bets

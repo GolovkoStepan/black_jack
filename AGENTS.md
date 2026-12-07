@@ -8,14 +8,14 @@ Ruby-гем, реализующий игру «Блек Джек» (Blackjack) �
 
 ```shell
 bundle install          # зависимости
-rake spec               # или `bundle exec rspec` — 148 примеров
+rake spec               # или `bundle exec rspec` — 149 примеров + отчёт SimpleCov в coverage/
 rubocop                 # линтинг (см. gotcha ниже)
 rake build              # собрать .gem в pkg/
 rake install            # установить гем локально
 rake release            # тег + push на rubygems.org
 ```
 
-CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 3.0.2.
+CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 
 ## Структура (неочевидное)
 
@@ -36,7 +36,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 3.0.2.
 
 ## Gotchas
 
-1. **Rubocop не работает на Ruby 3.4** — зависимость `base64` удалена из default gems. CI использует Ruby 3.0.2.
+1. **Rubocop и `base64`:** `base64` удалена из default gems, поэтому она явно добавлена в dev-зависимости гема (`black_jack.gemspec`). Не удалять её.
 2. `Game` нарушает SRP: ставки, раздача, определение победителя и UI в одном классе. Рефакторинг запланирован (см. PLAN.md).
 3. Магическое число `BET_PER_STEP = 10` — вынести в константу/конфиг.
 4. Тузы считаются как 1 или 11 неявно через `Card.cards_sum`. Метода `soft_hand?` нет (запланирован).

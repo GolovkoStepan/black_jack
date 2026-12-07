@@ -75,11 +75,12 @@ RSpec.describe BlackJack::Card do
 
     it 'shuffles the cards' do
       described_class.generate_cards
-      # Check that cards are not in perfect suit-by-suit order
-      described_class.cards.first.suit
-      # With 52 cards, the chance of all being in order is astronomically low
-      # but we can at least verify the count is correct
-      expect(described_class.cards.count).to eq(52)
+      # Порядок до перемешивания детерминирован: масть за мастью, ранги по порядку.
+      # Сгенерированная колода не должна совпадать с ним (шанс совпадения ~ 1/52!)
+      ordered = BlackJack::Card::SUITS.product(BlackJack::Card::RANKS)
+      actual = described_class.cards.map { |card| [card.suit, card.rank] }
+
+      expect(actual).not_to eq(ordered)
     end
 
     it 'returns the cards array' do

@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 require 'bundler/setup'
+
+# SimpleCov должен стартовать до загрузки кода игры, чтобы отследить покрытие
+require 'simplecov'
+SimpleCov.start do
+  skip '/spec/'
+end
+
 require 'black_jack'
 
 RSpec.configure do |config|
