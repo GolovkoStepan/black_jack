@@ -97,6 +97,13 @@ RSpec.describe BlackJack::Round do
       end
     end
 
+    context 'при неизвестном действии игрока' do
+      it 'падает с ArgumentError, а не зацикливается' do
+        expect { play_round(%w[K 9 5 6], :wrong_action) }
+          .to raise_error(ArgumentError, /неизвестное действие игрока/)
+      end
+    end
+
     context 'поведение дилера' do
       it 'добирает карту при сумме меньше 17' do
         # Дилер 5+6 = 11, добрал 10 -> 21.
