@@ -33,6 +33,10 @@ RSpec.describe BlackJack::Card do
       expected = %w[2 3 4 5 6 7 8 9 10 J Q K A]
       expect(described_class::RANKS).to eq(expected)
     end
+
+    it 'is frozen' do
+      expect(described_class::RANKS).to be_frozen
+    end
   end
 
   describe '.SUITS' do
@@ -58,62 +62,21 @@ RSpec.describe BlackJack::Card do
     end
   end
 
-  describe '.generate_cards' do
-    it 'generates 52 cards' do
-      described_class.generate_cards
-      expect(described_class.cards.count).to eq(52)
+  describe '#value' do
+    it 'values numeric cards at their face value' do
+      expect(num_card.value).to eq(5)
+      expect(nine_card.value).to eq(9)
+      expect(ten_card.value).to eq(10)
     end
 
-    it 'generates all combinations of suits and ranks' do
-      described_class.generate_cards
-      ranks = described_class.cards.map(&:rank).uniq
-      suits = described_class.cards.map(&:suit).uniq
-
-      expect(ranks).to match_array(described_class::RANKS)
-      expect(suits).to match_array(described_class::SUITS)
+    it 'values face cards at 10' do
+      expect(king_card.value).to eq(10)
+      expect(queen_card.value).to eq(10)
+      expect(jack_card.value).to eq(10)
     end
 
-    it 'shuffles the cards' do
-      described_class.generate_cards
-      # Порядок до перемешивания детерминирован: масть за мастью, ранги по порядку.
-      # Сгенерированная колода не должна совпадать с ним (шанс совпадения ~ 1/52!)
-      ordered = BlackJack::Card::SUITS.product(BlackJack::Card::RANKS)
-      actual = described_class.cards.map { |card| [card.suit, card.rank] }
-
-      expect(actual).not_to eq(ordered)
-    end
-
-    it 'returns the cards array' do
-      result = described_class.generate_cards
-      expect(result).to eq(described_class.cards)
-    end
-  end
-
-  describe '.random_card' do
-    before { described_class.generate_cards }
-
-    it 'returns a card from the deck' do
-      card = described_class.random_card
-      expect(card).to be_a(described_class)
-    end
-
-    it 'removes the card from the deck' do
-      initial_count = described_class.cards.count
-      described_class.random_card
-      expect(described_class.cards.count).to eq(initial_count - 1)
-    end
-
-    it 'returns different cards on successive calls' do
-      card1 = described_class.random_card
-      card2 = described_class.random_card
-      # They should be different objects (different cards)
-      expect(card1.object_id).not_to eq(card2.object_id)
-    end
-
-    it 'returns nil when deck is empty' do
-      described_class.generate_cards
-      52.times { described_class.random_card }
-      expect(described_class.random_card).to be_nil
+    it 'values ace at 11' do
+      expect(ace_card.value).to eq(11)
     end
   end
 

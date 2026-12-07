@@ -10,9 +10,8 @@ module BlackJack
         @cards << card
       end
 
-      def add_random_card(count = 1)
-        @cards ||= []
-        count.times { @cards << Card.random_card }
+      def add_cards(new_cards)
+        cards.concat(new_cards)
       end
 
       def cards

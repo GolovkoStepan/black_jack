@@ -17,23 +17,16 @@ module BlackJack
       @rank = rank
     end
 
+    # Стоимость карты: 2..10 — номинал, J/Q/K — 10, туз — 11.
+    def value
+      case @rank
+      when RANKS_ACE then 11
+      when *RANKS_LETTERS then 10
+      else @rank.to_i
+      end
+    end
+
     class << self
-      attr_reader :cards
-
-      def generate_cards
-        @cards = []
-
-        SUITS.each do |suit|
-          RANKS.each { |rank| @cards << new(suit: suit, rank: rank) }
-        end
-
-        @cards.shuffle!
-      end
-
-      def random_card
-        @cards.shift
-      end
-
       def cards_sum(cards)
         ranks_sum = 0
         ace_count = 0

@@ -17,23 +17,18 @@ RSpec.describe BlackJack::Common::Player do
   end
 
   let(:player) { test_player_class.new(100) }
-
-  before do
-    # Инициализируем колоду для тестов
-    BlackJack::Card.generate_cards
-  end
+  let(:deck) { BlackJack::Deck.new }
 
   describe '#add_card' do
     it 'adds a single card to the player' do
-      card = BlackJack::Card.random_card
+      card = deck.draw.first
       player.add_card(card)
 
       expect(player.cards).to eq([card])
     end
 
     it 'appends cards to existing cards' do
-      card1 = BlackJack::Card.random_card
-      card2 = BlackJack::Card.random_card
+      card1, card2 = deck.draw(2)
 
       player.add_card(card1)
       player.add_card(card2)
@@ -42,20 +37,26 @@ RSpec.describe BlackJack::Common::Player do
     end
   end
 
-  describe '#add_random_card' do
-    it 'adds one random card by default' do
-      player.add_random_card
+  describe '#add_cards' do
+    it 'adds one card by default draw' do
+      player.add_cards(deck.draw(1))
       expect(player.cards.count).to eq(1)
     end
 
-    it 'adds multiple random cards' do
-      player.add_random_card(3)
+    it 'adds multiple cards drawn from the deck' do
+      player.add_cards(deck.draw(3))
       expect(player.cards.count).to eq(3)
     end
 
     it 'adds cards from the shuffled deck' do
-      player.add_random_card(2)
+      player.add_cards(deck.draw(2))
       expect(player.cards).to all(be_a(BlackJack::Card))
+    end
+
+    it 'appends cards to existing cards' do
+      player.add_cards(deck.draw(1))
+      player.add_cards(deck.draw(1))
+      expect(player.cards.count).to eq(2)
     end
   end
 
@@ -65,7 +66,7 @@ RSpec.describe BlackJack::Common::Player do
     end
 
     it 'returns the cards array after adding cards' do
-      card = BlackJack::Card.random_card
+      card = deck.draw.first
       player.add_card(card)
       expect(player.cards).to include(card)
     end
@@ -125,24 +126,24 @@ RSpec.describe BlackJack::Common::Player do
     end
 
     it 'returns false when player has exactly 2 cards' do
-      player.add_random_card(2)
+      player.add_cards(deck.draw(2))
       expect(player.three_cards_taken?).to be false
     end
 
     it 'returns true when player has exactly 3 cards' do
-      player.add_random_card(3)
+      player.add_cards(deck.draw(3))
       expect(player.three_cards_taken?).to be true
     end
 
     it 'returns true when player has more than 3 cards' do
-      player.add_random_card(4)
+      player.add_cards(deck.draw(4))
       expect(player.three_cards_taken?).to be true
     end
   end
 
   describe '#remove_cards' do
     it 'clears all cards from the player' do
-      player.add_random_card(3)
+      player.add_cards(deck.draw(3))
       expect(player.cards.count).to eq(3)
 
       player.remove_cards
@@ -150,7 +151,7 @@ RSpec.describe BlackJack::Common::Player do
     end
 
     it 'resets the cards array to empty' do
-      player.add_random_card(2)
+      player.add_cards(deck.draw(2))
       player.remove_cards
       expect(player.cards).to be_empty
     end

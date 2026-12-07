@@ -4,10 +4,7 @@ require 'black_jack'
 
 RSpec.describe BlackJack::Computer do
   let(:computer) { described_class.new(100) }
-
-  before do
-    BlackJack::Card.generate_cards
-  end
+  let(:deck) { BlackJack::Deck.new }
 
   describe '#initialize' do
     it 'sets the account to the given value' do
@@ -91,8 +88,8 @@ RSpec.describe BlackJack::Computer do
       expect(computer.cards).to eq([card])
     end
 
-    it 'can add random cards' do
-      computer.add_random_card(2)
+    it 'can add cards drawn from the deck' do
+      computer.add_cards(deck.draw(2))
       expect(computer.cards.count).to eq(2)
     end
 
@@ -105,12 +102,12 @@ RSpec.describe BlackJack::Computer do
     end
 
     it 'tracks three cards taken' do
-      computer.add_random_card(3)
+      computer.add_cards(deck.draw(3))
       expect(computer.three_cards_taken?).to be true
     end
 
     it 'removes all cards' do
-      computer.add_random_card(2)
+      computer.add_cards(deck.draw(2))
       computer.remove_cards
       expect(computer.cards).to be_empty
     end

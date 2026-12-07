@@ -34,7 +34,7 @@ module BlackJack
     end
 
     def start_game_round
-      Card.generate_cards
+      @deck = Deck.new
       make_bets { |comp, user, bank| render_bets_info(comp, user, bank) }
       deal_cards { |comp, user| render_game_board(comp, user) }
 
@@ -98,7 +98,7 @@ module BlackJack
     def user_take_card
       return user_skipping if @user.three_cards_taken?
 
-      @user.add_random_card
+      @user.add_cards(draw(1))
       user_move_msg 'Вы берете карту'
     end
 
@@ -114,7 +114,7 @@ module BlackJack
     def comp_take_card
       return comp_skipping if @comp.three_cards_taken?
 
-      @comp.add_random_card
+      @comp.add_cards(draw(1))
       comp_move_msg 'Диллер берет карту'
     end
 
@@ -128,12 +128,18 @@ module BlackJack
 
     def deal_cards
       @user.remove_cards
-      @user.add_random_card 2
+      @user.add_cards(draw(2))
 
       @comp.remove_cards
-      @comp.add_random_card 2
+      @comp.add_cards(draw(2))
 
       yield(@comp, @user) if block_given?
+    end
+
+    # Раздача из текущей колоды; при отсутствии — новая (колода не переносится между раундами).
+    def draw(count = 1)
+      @deck ||= Deck.new
+      @deck.draw(count)
     end
   end
 end

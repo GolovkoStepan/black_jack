@@ -20,9 +20,9 @@ RSpec.describe BlackJack::Interface do
   end
 
   let(:subject) { test_subject_class.new }
+  let(:deck) { BlackJack::Deck.new }
 
   before do
-    BlackJack::Card.generate_cards
     allow(subject).to receive(:wait_and_clean)
   end
 
@@ -51,8 +51,8 @@ RSpec.describe BlackJack::Interface do
 
   describe '#render_game_board' do
     before do
-      subject.comp.add_random_card(2)
-      subject.user.add_random_card(2)
+      subject.comp.add_cards(deck.draw(2))
+      subject.user.add_cards(deck.draw(2))
     end
 
     it 'outputs dealer cards header' do
@@ -101,8 +101,8 @@ RSpec.describe BlackJack::Interface do
 
   describe '#render_all' do
     before do
-      subject.comp.add_random_card(2)
-      subject.user.add_random_card(2)
+      subject.comp.add_cards(deck.draw(2))
+      subject.user.add_cards(deck.draw(2))
     end
 
     it 'renders both bets info and game board' do
@@ -144,7 +144,7 @@ RSpec.describe BlackJack::Interface do
 
     context 'when user has 3 cards' do
       it 'disables take card option' do
-        subject.user.add_random_card(3)
+        subject.user.add_cards(deck.draw(3))
         allow(mock_prompt).to receive(:select).and_return(:skipping)
         subject.render_actions_menu(subject.user)
         # Проверяем, что переданная опция take_card имеет disabled
@@ -160,8 +160,8 @@ RSpec.describe BlackJack::Interface do
 
   describe '#render_all_cards' do
     before do
-      subject.comp.add_random_card(2)
-      subject.user.add_random_card(2)
+      subject.comp.add_cards(deck.draw(2))
+      subject.user.add_cards(deck.draw(2))
     end
 
     it 'renders all cards (not hidden)' do
@@ -188,8 +188,8 @@ RSpec.describe BlackJack::Interface do
 
   describe '#render_round_result' do
     before do
-      subject.comp.add_random_card(2)
-      subject.user.add_random_card(2)
+      subject.comp.add_cards(deck.draw(2))
+      subject.user.add_cards(deck.draw(2))
     end
 
     context 'when user wins' do

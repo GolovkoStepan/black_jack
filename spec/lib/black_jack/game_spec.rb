@@ -58,10 +58,7 @@ RSpec.describe BlackJack::Game do
   end
 
   let(:game) { game_class.new }
-
-  before do
-    BlackJack::Card.generate_cards
-  end
+  let(:deck) { BlackJack::Deck.new }
 
   describe '#initialize' do
     it 'creates a user with opening account' do
@@ -110,13 +107,13 @@ RSpec.describe BlackJack::Game do
     end
 
     it 'clears user cards before dealing' do
-      game.user.add_random_card(2)
+      game.user.add_cards(deck.draw(2))
       game.test_deal_cards
       expect(game.user.cards.count).to eq(2)
     end
 
     it 'clears computer cards before dealing' do
-      game.comp.add_random_card(2)
+      game.comp.add_cards(deck.draw(2))
       game.test_deal_cards
       expect(game.comp.cards.count).to eq(2)
     end
@@ -277,13 +274,13 @@ RSpec.describe BlackJack::Game do
 
     context 'when user has 3 cards' do
       it 'does not add a card' do
-        game.user.add_random_card(3)
+        game.user.add_cards(deck.draw(3))
         game.test_user_take_card
         expect(game.user.cards.count).to eq(3)
       end
 
       it 'outputs skipping message instead' do
-        game.user.add_random_card(3)
+        game.user.add_cards(deck.draw(3))
         expect { game.test_user_take_card }.to output(/Ход игрока: Вы пропускаете ход/).to_stdout
       end
     end
@@ -323,13 +320,13 @@ RSpec.describe BlackJack::Game do
 
     context 'when computer has 3 cards' do
       it 'does not add a card' do
-        game.comp.add_random_card(3)
+        game.comp.add_cards(deck.draw(3))
         game.test_comp_take_card
         expect(game.comp.cards.count).to eq(3)
       end
 
       it 'outputs skipping message instead' do
-        game.comp.add_random_card(3)
+        game.comp.add_cards(deck.draw(3))
         expect { game.test_comp_take_card }.to output(/Ход диллера: Диллер пропускает ход/).to_stdout
       end
     end
