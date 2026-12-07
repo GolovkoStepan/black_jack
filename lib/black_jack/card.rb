@@ -26,23 +26,6 @@ module BlackJack
       end
     end
 
-    class << self
-      def cards_sum(cards)
-        ranks_sum = 0
-        ace_count = 0
-
-        cards.each do |card|
-          ranks_sum += card.rank.to_i if RANKS_NUMS.include? card.rank
-          ranks_sum += 10 if RANKS_LETTERS.include? card.rank
-          ace_count += 1 if card.rank == RANKS_ACE
-        end
-
-        ranks_sum += 10 if ranks_sum + 10 + ace_count <= 21 && ace_count.positive?
-
-        ranks_sum + ace_count
-      end
-    end
-
     def format_card
       format(<<~ASCII, @rank.ljust(2), @suit, @rank)
         ┌─────────┐

@@ -120,6 +120,27 @@ RSpec.describe BlackJack::Common::Player do
     end
   end
 
+  describe '#soft_hand?' do
+    it 'true для A+6 (туз засчитан как 11)' do
+      player.add_card(BlackJack::Card.new(suit: '♠', rank: 'A'))
+      player.add_card(BlackJack::Card.new(suit: '♥', rank: '6'))
+      expect(player.soft_hand?).to be(true)
+    end
+
+    it 'false для A+6+10 (туз вынужден считаться как 1)' do
+      player.add_card(BlackJack::Card.new(suit: '♠', rank: 'A'))
+      player.add_card(BlackJack::Card.new(suit: '♥', rank: '6'))
+      player.add_card(BlackJack::Card.new(suit: '♦', rank: '10'))
+      expect(player.soft_hand?).to be(false)
+    end
+
+    it 'false для руки без тузов' do
+      player.add_card(BlackJack::Card.new(suit: '♠', rank: 'K'))
+      player.add_card(BlackJack::Card.new(suit: '♥', rank: 'Q'))
+      expect(player.soft_hand?).to be(false)
+    end
+  end
+
   describe '#three_cards_taken?' do
     it 'returns false when player has less than 3 cards' do
       expect(player.three_cards_taken?).to be false

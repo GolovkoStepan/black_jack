@@ -19,7 +19,16 @@ module BlackJack
       end
 
       def current_score
-        Card.cards_sum(cards)
+        hand.score
+      end
+
+      # Мягкая рука — есть туз, засчитанный как 11 (например, A+6 = soft 17).
+      def soft_hand?
+        hand.soft_hand?
+      end
+
+      def hand
+        Hand.new(cards)
       end
 
       def three_cards_taken?
