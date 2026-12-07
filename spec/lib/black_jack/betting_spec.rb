@@ -95,15 +95,19 @@ RSpec.describe BlackJack::Betting do
     end
 
     context 'когда оба перебрали' do
-      it 'не распределяет пот' do
+      it 'возвращает игроку его ставку' do
         betting.settle(:double_bust, user, comp)
-        expect(user.account).to eq(90)
-        expect(comp.account).to eq(90)
+        expect(user.account).to eq(100)
       end
 
-      it 'переносит пот в следующий раунд' do
+      it 'возвращает дилеру его ставку' do
         betting.settle(:double_bust, user, comp)
-        expect(betting.pot).to eq(20)
+        expect(comp.account).to eq(100)
+      end
+
+      it 'обнуляет пот: банк не переносится в следующий раунд' do
+        betting.settle(:double_bust, user, comp)
+        expect(betting.pot).to eq(0)
       end
     end
   end

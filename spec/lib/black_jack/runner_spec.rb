@@ -102,6 +102,21 @@ RSpec.describe BlackJack::Runner do
       end
     end
 
+    context 'обоюдный перебор' do
+      it 'возвращает ставки и не переносит банк в следующий раунд' do
+        allow(BlackJack::ResultCalculator).to receive(:call).and_return(:double_bust)
+        console.queue_select(:open_cards)
+        console.queue_yes(false)
+
+        runner.start
+
+        # 100 - ставка 10 + возврат ставки 10
+        expect(user.account).to eq(100)
+        expect(comp.account).to eq(100)
+        expect(console.output).to include('Победителя нет!')
+      end
+    end
+
     context 'ставка, не делящая стартовый счёт нацело' do
       let(:settings) { BlackJack::Settings.new(opening_account: 100, bet_per_step: 30) }
 
