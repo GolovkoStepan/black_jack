@@ -7,7 +7,7 @@ module BlackJack
     RANKS_LETTERS = %w[J Q K].freeze
     RANKS_ACE     = 'A'
 
-    RANKS = (RANKS_NUMS + RANKS_LETTERS) << RANKS_ACE
+    RANKS = ((RANKS_NUMS + RANKS_LETTERS) << RANKS_ACE).freeze
     SUITS = %w[♠ ♣ ♥ ♦].freeze
 
     attr_reader :rank, :suit

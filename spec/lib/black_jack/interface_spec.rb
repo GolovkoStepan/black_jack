@@ -197,7 +197,7 @@ RSpec.describe BlackJack::Interface do
         output = capture_stdout do
           subject.render_round_result(subject.comp, subject.user, subject.bank, { winner: :user })
         end
-        expect(output).to include('Игрок выйграл!')
+        expect(output).to include('Игрок выиграл!')
       end
     end
 
@@ -206,7 +206,7 @@ RSpec.describe BlackJack::Interface do
         output = capture_stdout do
           subject.render_round_result(subject.comp, subject.user, subject.bank, { winner: :comp })
         end
-        expect(output).to include('Диллер выйграл!')
+        expect(output).to include('Диллер выиграл!')
       end
     end
 

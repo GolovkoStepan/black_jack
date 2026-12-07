@@ -20,7 +20,7 @@ module BlackJack
       end
 
       def current_score
-        Card.cards_sum(@cards)
+        Card.cards_sum(cards)
       end
 
       def three_cards_taken?

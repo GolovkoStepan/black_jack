@@ -64,9 +64,9 @@ module BlackJack
 
       case options[:winner]
       when :comp
-        puts 'Диллер выйграл!'
+        puts 'Диллер выиграл!'
       when :user
-        puts 'Игрок выйграл!'
+        puts 'Игрок выиграл!'
       when :dead_heat
         puts 'Ничья!'
       else
