@@ -35,6 +35,15 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 | `lib/black_jack/common/player.rb` | Миксин `Common::Player` — переиспользуется в `User` и `Computer`. Карты раздаёт `Round` (`add_cards`), о колоде игрок не знает |
 | `spec/lib/black_jack/` | Тесты по структуре lib. Для IO используется `FakeConsole` (`spec/support/fake_console.rb`) |
 
+## Документация
+
+Подробная техническая документация — в `docs/`:
+
+- [docs/architecture.md](docs/architecture.md) — классы, ответственности, поток раунда, проектные решения
+- [docs/game-rules.md](docs/game-rules.md) — правила игры, стоимость карт, итоги раундов
+- [docs/configuration.md](docs/configuration.md) — переменные окружения `OPENING_ACCOUNT` / `BET_PER_STEP`
+- [docs/development.md](docs/development.md) — тесты, покрытие, линтинг, конвенции, подводные камни
+
 ## Конвенции
 
 - **Язык комментариев и документации** — русский. README, PLAN.md, комментарии в коде, строки интерфейса — всё на русском.
