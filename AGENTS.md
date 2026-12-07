@@ -8,7 +8,7 @@ Ruby-гем, реализующий игру «Блек Джек» (Blackjack) �
 
 ```shell
 bundle install          # зависимости
-rake spec               # или `bundle exec rspec` — 201 пример + отчёт SimpleCov в coverage/
+rake spec               # или `bundle exec rspec` — 205 примеров + отчёт SimpleCov в coverage/
 rubocop                 # линтинг (см. gotcha ниже)
 rake build              # собрать .gem в pkg/
 rake install            # установить гем локально

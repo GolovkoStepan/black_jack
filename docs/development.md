@@ -21,7 +21,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 ## Тесты
 
 - Формат RSpec — `documentation`, `--color`; `spec_helper` подключается автоматически.
-- Текущее состояние: **201 пример, 100% покрытие по строкам** (SimpleCov, `coverage/index.html`).
+- Текущее состояние: **205 примеров, 100% покрытие по строкам** (SimpleCov, `coverage/index.html`).
 - Спеки лежат по структуре `lib` (`spec/lib/black_jack/...`).
 
 ### Конвенции тестирования
