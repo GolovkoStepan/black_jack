@@ -2,7 +2,7 @@
 
 module BlackJack
   # Набор карт (рука) игрока или дилера.
-  # Единая точка подсчёта суммы руки и определения soft/hard.
+  # Единая точка подсчёта суммы руки.
   class Hand
     def initialize(cards = [])
       @cards = cards
@@ -13,16 +13,16 @@ module BlackJack
       soft_hand? ? hard_sum + 10 : hard_sum
     end
 
-    # Мягкая рука — есть туз, засчитанный как 11 (например, A+6 = soft 17).
-    def soft_hand?
-      aces? && hard_sum + 10 <= 21
-    end
-
     def busted?
       score > 21
     end
 
     private
+
+    # Мягкая рука — есть туз, засчитываемый как 11 (например, A+6 = soft 17).
+    def soft_hand?
+      aces? && hard_sum + 10 <= 21
+    end
 
     # Сумма всех карт, где туз засчитан как 1.
     def hard_sum

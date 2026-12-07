@@ -8,7 +8,7 @@ Ruby-гем, реализующий игру «Блек Джек» (Blackjack) �
 
 ```shell
 bundle install          # зависимости
-rake spec               # или `bundle exec rspec` — ~200 примеров + отчёт SimpleCov в coverage/
+rake spec               # или `bundle exec rspec` — 194 примера + отчёт SimpleCov в coverage/
 rubocop                 # линтинг (см. gotcha ниже)
 rake build              # собрать .gem в pkg/
 rake install            # установить гем локально
@@ -24,14 +24,14 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 | `lib/black_jack.rb` | Точка загрузки; `require` всех классов; пустой модуль `BlackJack` |
 | `exe/black_jack` | Бинарник: `Settings.from_env` → `Runner.new(settings:, console:).start` |
 | `lib/black_jack/runner.rb` | Цикл игры: раунды, банкротство, «продолжить?». Паузы/очистка экрана — через `Console` |
-| `lib/black_jack/round.rb` | Один раунд: раздача, ходы, лимит 3 карт. Колода — через конструктор. Неизвестное действие → `ArgumentError` |
-| `lib/black_jack/betting.rb` | Ставки и пот. Ставка ограничена счётом; при обоюдном переборе ставки возвращаются (`settle_draw`) |
+| `lib/black_jack/round.rb` | Один раунд: раздача, ходы, лимит 3 карт. Колода — через конструктор. После открытия игрока дилер доигрывает руку до 17 (или лимита 3 карт). Неизвестное действие → `ArgumentError` |
+| `lib/black_jack/betting.rb` | Ставки и пот. Каждый ставит фиксированную сумму, ограниченную его счётом; при обоюдном переборе фактические ставки возвращаются (`settle_draw`) |
 | `lib/black_jack/result_calculator.rb` | Чистая функция «счёт игрока / счёт дилера → исход» (`:user`/`:comp`/`:dead_heat`/`:double_bust`) |
 | `lib/black_jack/settings.rb` | `Data.define(:opening_account, :bet_per_step)` + `from_env` (дефолты 100/10). Единственный механизм конфигурирования |
 | `lib/black_jack/console.rb` | Тонкая обёртка над терминалом (`puts`/`select`/`yes?`/`keypress`/`clear`/`sleep`). Весь IO приложения — только через неё |
 | `lib/black_jack/interface.rb` | Класс рендеринга CLI. `Console` передаётся через конструктор. **Не создавать `TTY::Prompt` в обход `Console`** |
 | `lib/black_jack/deck.rb` | Колода: владеет состоянием, `draw` перетасовывает при исчерпании. Новая колода каждый раунд — легальное правило |
-| `lib/black_jack/hand.rb` | Модель руки: `score` (туз 11/1), `soft_hand?`, `busted?` через `Card#value` |
+| `lib/black_jack/hand.rb` | Модель руки: `score` (туз 11/1), `busted?` через `Card#value`. Мягкость руки — приватный предикат `soft_hand?` внутри `score` |
 | `lib/black_jack/common/player.rb` | Миксин `Common::Player` — переиспользуется в `User` и `Computer`. Карты раздаёт `Round` (`add_cards`), о колоде игрок не знает |
 | `spec/lib/black_jack/` | Тесты по структуре lib. Для IO используется `FakeConsole` (`spec/support/fake_console.rb`) |
 
@@ -41,7 +41,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 - `# frozen_string_literal: true` в каждом файле.
 - RSpec: формат `documentation`, `--color`, `spec_helper` автоматически.
 - Rubocop: отключены `Style/Documentation`, все метрики (`ClassLength`, `MethodLength`, `BlockLength`, `AbcSize`, `Complexity`). Не включайте их обратно без обсуждения.
-- Правила игры зафиксированы в README: S17 (дилер стоит на любом 17), возврат ставок при обоюдном переборе, pot не переносится между раундами.
+- Правила игры описаны в README: дилер стоит на 17 и более (включая мягкий 17), возврат ставок при обоюдном переборе, pot не переносится между раундами, дилер доигрывает руку после открытия игрока.
 
 ## Gotchas
 

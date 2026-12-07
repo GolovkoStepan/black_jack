@@ -7,7 +7,6 @@ RSpec.describe BlackJack::Hand do
   let(:queen_card) { BlackJack::Card.new(suit: '♥', rank: 'Q') }
   let(:jack_card)  { BlackJack::Card.new(suit: '♦', rank: 'J') }
   let(:num_card)   { BlackJack::Card.new(suit: '♣', rank: '5') }
-  let(:six_card)   { BlackJack::Card.new(suit: '♣', rank: '6') }
   let(:ten_card)   { BlackJack::Card.new(suit: '♠', rank: '10') }
   let(:nine_card)  { BlackJack::Card.new(suit: '♥', rank: '9') }
 
@@ -78,28 +77,6 @@ RSpec.describe BlackJack::Hand do
       it 'correctly calculates sum with aces, face cards, and numbers' do
         expect(hand_of(ace_card, ace2_card, king_card, queen_card, num_card).score).to eq(27)
       end
-    end
-  end
-
-  describe '#soft_hand?' do
-    it 'A+6 -> true (туз засчитан как 11)' do
-      expect(hand_of(ace_card, six_card).soft_hand?).to be(true) # soft 17
-    end
-
-    it 'A+6+10 -> false (туз вынужден считаться как 1)' do
-      expect(hand_of(ace_card, six_card, ten_card).soft_hand?).to be(false) # жёсткие 17
-    end
-
-    it 'A+A -> true (один туз как 11, второй как 1)' do
-      expect(hand_of(ace_card, ace2_card).soft_hand?).to be(true) # 12
-    end
-
-    it 'рука без тузов -> false' do
-      expect(hand_of(king_card, queen_card).soft_hand?).to be(false)
-    end
-
-    it 'пустая рука -> false' do
-      expect(described_class.new.soft_hand?).to be(false)
     end
   end
 

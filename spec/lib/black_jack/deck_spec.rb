@@ -28,6 +28,12 @@ RSpec.describe BlackJack::Deck do
       cards = [BlackJack::Card.new(suit: '♠', rank: 'A')]
       expect(described_class.new(cards).cards).to eq(cards)
     end
+
+    it 'не мутирует переданный массив' do
+      original = [BlackJack::Card.new(suit: '♠', rank: 'A')]
+      described_class.new(original).draw
+      expect(original.count).to eq(1)
+    end
   end
 
   describe '#draw' do

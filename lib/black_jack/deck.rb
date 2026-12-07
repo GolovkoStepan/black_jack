@@ -16,7 +16,8 @@ module BlackJack
     attr_reader :cards
 
     def initialize(cards = self.class.full_deck)
-      @cards = cards
+      # dup — чтобы draw не мутировал массив, переданный извне.
+      @cards = cards.dup
     end
 
     # Раздать count карт. При исчерпании колода перетасовывается и раздаётся дальше.

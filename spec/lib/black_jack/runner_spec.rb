@@ -102,6 +102,27 @@ RSpec.describe BlackJack::Runner do
       end
     end
 
+    # Регрессия: дилер доигрывает руку после открытия игрока,
+    # и исход считается по его финальной руке.
+    context 'исход после доигрывания дилера' do
+      it 'пересчитывает исход по руке дилера, добравшей карту' do
+        # Игрок K+6 = 16 открывает; дилер 5+6 = 11 добирает 10 -> 21. Дилер выигрывает.
+        cards = %w[K 6 5 6 10].map { |rank| BlackJack::Card.new(suit: '♠', rank: rank) }
+        deck = BlackJack::Deck.new(cards)
+        allow(BlackJack::Deck).to receive(:new).and_return(deck)
+        allow(BlackJack::ResultCalculator).to receive(:call).and_call_original
+
+        console.queue_select(:open_cards)
+        console.queue_yes(false)
+        runner.start
+
+        expect(console.output).to include('Счет игрока:  16')
+        expect(console.output).to include('Счет диллера: 21')
+        expect(console.output).to include('Диллер выиграл!')
+        expect(user.account).to eq(90) # 100 - ставка 10
+      end
+    end
+
     context 'обоюдный перебор' do
       it 'возвращает ставки и не переносит банк в следующий раунд' do
         allow(BlackJack::ResultCalculator).to receive(:call).and_return(:double_bust)

@@ -46,7 +46,29 @@ RSpec.describe BlackJack::Betting do
 
       it 'увеличивает пот на сумму фактических ставок' do
         betting.place(user, comp)
-        expect(betting.pot).to eq(10)
+        # игрок ставит 5, дилер — 10
+        expect(betting.pot).to eq(15)
+      end
+    end
+
+    context 'при разных счетах' do
+      let(:user) { BlackJack::User.new(5) }
+      let(:comp) { BlackJack::Computer.new(100) }
+
+      it 'каждый ставит фактически сколько может' do
+        betting.place(user, comp)
+        expect(user.account).to eq(0)   # 5 - 5
+        expect(comp.account).to eq(90)  # 100 - 10
+        expect(betting.pot).to eq(15)
+      end
+
+      it 'settle_draw возвращает каждому его фактическую ставку' do
+        betting.place(user, comp)
+        betting.settle(:double_bust, user, comp)
+
+        expect(user.account).to eq(5)   # 5 - 5 + 5
+        expect(comp.account).to eq(100) # 100 - 10 + 10
+        expect(betting.pot).to eq(0)
       end
     end
   end

@@ -78,11 +78,20 @@ RSpec.describe BlackJack::Round do
     end
 
     context 'когда игрок открывает карты' do
-      it 'завершает раунд, не давая дилеру сходить' do
-        play_round(%w[K 9 5 6], :open_cards)
-        expect(comp.cards.count).to eq(2)
+      it 'завершает раунд после того, как дилер доиграл руку' do
+        # Игрок K+9 (19) открывает; дилер 5+6 = 11 добирает 10 -> 21.
+        play_round(%w[K 9 5 6 10], :open_cards)
+        expect(comp.current_score).to eq(21)
+        expect(comp.cards.count).to eq(3)
         expect(console.output).to include('Ход игрока: Все открывают карты')
-        expect(console.output).not_to include('Ход диллера:')
+        expect(console.output).to include('Ход диллера: Диллер берет карту')
+      end
+
+      # Регрессия: игрок открывает на 16, дилер на 11 — дилер обязан добрать.
+      it 'дилер добирает после открытия игрока на меньшую сумму' do
+        play_round(%w[K 6 5 6 10], :open_cards)
+        expect(user.current_score).to eq(16)
+        expect(comp.current_score).to eq(21) # 5 + 6 + 10
       end
     end
 
@@ -119,7 +128,7 @@ RSpec.describe BlackJack::Round do
         expect(console.output).to include('Ход диллера: Диллер пропускает ход')
       end
 
-      it 'стоит на мягком 17 по правилу S17: туз + 6' do
+      it 'стоит на туз + 6 (17): дилер стоит и на мягком 17' do
         play_round(%w[K 9 A 6 5], :skipping, :open_cards)
         expect(comp.current_score).to eq(17)
         expect(comp.cards.count).to eq(2)
