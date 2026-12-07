@@ -79,14 +79,4 @@ RSpec.describe BlackJack::Hand do
       end
     end
   end
-
-  describe '#busted?' do
-    it 'false при сумме 21' do
-      expect(hand_of(ace_card, king_card).busted?).to be(false)
-    end
-
-    it 'true при сумме больше 21' do
-      expect(hand_of(king_card, queen_card, num_card).busted?).to be(true) # 25
-    end
-  end
 end

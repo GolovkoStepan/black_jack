@@ -26,7 +26,7 @@ BlackJack::Runner.new(settings: settings, console: BlackJack::Console.new).start
 | `Betting` | Ставки и пот. Ставка каждого ограничена его счётом; ничья и обоюдный перебор возвращают фактические ставки |
 | `ResultCalculator` | Чистая функция: счёт игрока и дилера → исход (`:user` / `:comp` / `:dead_heat` / `:double_bust`) |
 | `Deck` | Колода: `full_deck` (52 карты, перемешаны), `draw(count)` с перетасовкой при исчерпании, `empty?` |
-| `Hand` | Модель руки: `score` (туз 11/1), `busted?`. Мягкость руки — приватный предикат внутри `score` |
+| `Hand` | Модель руки: `score` (туз 11/1). Мягкость руки — приватный предикат внутри `score` |
 | `Card` | Модель одной карты: `rank`, `suit`, `value`, `format_card`, `hidden_card`, `to_s` |
 | `User` / `Computer` | Игроки; включают миксин `Common::Player` (счёт, карты, `current_score`, лимит 3 карт) |
 | `Common::Player` | Миксин с общей логикой игрока. О колоде ничего не знает — карты раздаёт `Round` |

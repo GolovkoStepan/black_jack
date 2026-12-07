@@ -15,13 +15,17 @@ module BlackJack
       )
     end
 
+    # База 10 явно: без неё Integer() читает ведущий ноль как восьмеричную запись
+    # ('010' -> 8) и принимает префиксы ('0x10' -> 16), что для размера ставки
+    # и стартового счёта неожиданно.
     def self.positive_integer(value, name)
-      number = Integer(value, exception: false)
+      number = Integer(value, 10, exception: false)
       raise ArgumentError, "#{name}: ожидается целое число, получено #{value.inspect}" unless number
 
       raise ArgumentError, "#{name}: ожидается положительное целое, получено #{value.inspect}" unless number.positive?
 
       number
     end
+    private_class_method :positive_integer
   end
 end

@@ -46,6 +46,18 @@ RSpec.describe BlackJack::Settings do
         expect { described_class.from_env({ 'OPENING_ACCOUNT' => 'abc' }) }
           .to raise_error(ArgumentError, /OPENING_ACCOUNT.*целое число/)
       end
+
+      # Без явной базы 10 Integer('010') читает ведущий ноль как восьмеричную
+      # запись и возвращает 8, а '0x10' — 16.
+      it 'не трактует ведущий ноль как восьмеричную запись' do
+        settings = described_class.from_env({ 'BET_PER_STEP' => '010' })
+        expect(settings.bet_per_step).to eq(10)
+      end
+
+      it 'не принимает шестнадцатеричный префикс' do
+        expect { described_class.from_env({ 'OPENING_ACCOUNT' => '0x10' }) }
+          .to raise_error(ArgumentError, /OPENING_ACCOUNT.*целое число/)
+      end
     end
   end
 end

@@ -31,7 +31,7 @@ CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
 | `lib/black_jack/console.rb` | Тонкая обёртка над терминалом (`puts`/`select`/`yes?`/`keypress`/`clear`/`sleep`). Весь IO приложения — только через неё |
 | `lib/black_jack/interface.rb` | Класс рендеринга CLI. `Console` передаётся через конструктор. **Не создавать `TTY::Prompt` в обход `Console`** |
 | `lib/black_jack/deck.rb` | Колода: владеет состоянием, `draw` перетасовывает при исчерпании. Новая колода каждый раунд — легальное правило |
-| `lib/black_jack/hand.rb` | Модель руки: `score` (туз 11/1), `busted?` через `Card#value`. Мягкость руки — приватный предикат `soft_hand?` внутри `score` |
+| `lib/black_jack/hand.rb` | Модель руки: `score` (туз 11/1) через `Card#value`. Мягкость руки — приватный предикат `soft_hand?` внутри `score` |
 | `lib/black_jack/common/player.rb` | Миксин `Common::Player` — переиспользуется в `User` и `Computer`. Карты раздаёт `Round` (`add_cards`), о колоде игрок не знает |
 | `spec/lib/black_jack/` | Тесты по структуре lib. Для IO используется `FakeConsole` (`spec/support/fake_console.rb`) |
 

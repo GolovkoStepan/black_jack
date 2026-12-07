@@ -13,10 +13,6 @@ module BlackJack
       soft_hand? ? hard_sum + 10 : hard_sum
     end
 
-    def busted?
-      score > 21
-    end
-
     private
 
     # Мягкая рука — есть туз, засчитываемый как 11 (например, A+6 = soft 17).
