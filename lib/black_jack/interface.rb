@@ -1,28 +1,30 @@
 # frozen_string_literal: true
 
-require 'tty-prompt'
-
 module BlackJack
-  module Interface
-    def prompt
-      @prompt ||= TTY::Prompt.new
+  # Рендеринг игрового состояния в консоль.
+  # Весь ввод-вывод идёт через Console, переданный в конструкторе.
+  class Interface
+    def initialize(console:)
+      @console = console
     end
 
+    attr_reader :console
+
     def render_game_board(comp, user)
-      puts '=== Карты диллера:'
-      puts inline_cards_render comp.cards.map(&:hidden_card)
+      console.puts '=== Карты диллера:'
+      console.puts inline_cards_render(comp.cards.map(&:hidden_card))
 
-      puts '=== Ваши карты:'
-      puts inline_cards_render user.cards.map(&:format_card)
+      console.puts '=== Ваши карты:'
+      console.puts inline_cards_render(user.cards.map(&:format_card))
 
-      puts "=== Ваш счет: #{user.current_score}"
+      console.puts "=== Ваш счет: #{user.current_score}"
     end
 
     def render_bets_info(comp, user, bank)
-      puts "=== Ваш остаток: $#{user.account}"
-      puts "=== Остаток диллера: $#{comp.account}"
-      puts "=== Банк: $#{bank}"
-      puts ''
+      console.puts "=== Ваш остаток: $#{user.account}"
+      console.puts "=== Остаток диллера: $#{comp.account}"
+      console.puts "=== Банк: $#{bank}"
+      console.puts ''
     end
 
     def render_all(comp, user, bank)
@@ -39,49 +41,49 @@ module BlackJack
 
       choices[1].merge!({ disabled: '(у вас уже 3 карты)' }) if user.cards.count == 3
 
-      prompt.select('Выберите действие', choices)
+      console.select('Выберите действие', choices)
     end
 
     def render_all_cards(comp, user, bank)
       render_bets_info(comp, user, bank)
 
-      puts '=== Карты диллера:'
-      puts inline_cards_render comp.cards.map(&:format_card)
+      console.puts '=== Карты диллера:'
+      console.puts inline_cards_render(comp.cards.map(&:format_card))
 
-      puts '=== Ваши карты:'
-      puts inline_cards_render user.cards.map(&:format_card)
+      console.puts '=== Ваши карты:'
+      console.puts inline_cards_render(user.cards.map(&:format_card))
 
-      puts "=== Ваш счет: #{user.current_score}"
+      console.puts "=== Ваш счет: #{user.current_score}"
     end
 
     def render_round_result(comp, user, bank, options)
-      wait_and_clean
-      render_all_cards(@comp, @user, bank)
+      console.clear
+      render_all_cards(comp, user, bank)
 
-      puts ''
-      puts "Счет игрока:  #{user.current_score}"
-      puts "Счет диллера: #{comp.current_score}"
+      console.puts ''
+      console.puts "Счет игрока:  #{user.current_score}"
+      console.puts "Счет диллера: #{comp.current_score}"
 
       case options[:winner]
       when :comp
-        puts 'Диллер выиграл!'
+        console.puts 'Диллер выиграл!'
       when :user
-        puts 'Игрок выиграл!'
+        console.puts 'Игрок выиграл!'
       when :dead_heat
-        puts 'Ничья!'
+        console.puts 'Ничья!'
       else
-        puts 'Победителя нет!'
+        console.puts 'Победителя нет!'
       end
 
-      puts ''
+      console.puts ''
     end
 
     def user_move_msg(msg)
-      puts "Ход игрока: #{msg}"
+      console.puts "Ход игрока: #{msg}"
     end
 
     def comp_move_msg(msg)
-      puts "Ход диллера: #{msg}"
+      console.puts "Ход диллера: #{msg}"
     end
 
     def inline_cards_render(cards)
@@ -89,22 +91,8 @@ module BlackJack
       first.zip(*rest).map(&:join).join("\n")
     end
 
-    def continue_game?
-      prompt.yes? 'Вы хотите продолжить?'
-    end
-
-    def wait_and_clean(for_sec: 0, msg: nil)
-      puts msg if msg
-      sleep for_sec
-      system 'clear'
-    end
-
     def print_msg(msg)
-      puts msg
-    end
-
-    def wait_user_input
-      prompt.keypress('Для продолжения нажмите любую клавишу...')
+      console.puts msg
     end
   end
 end

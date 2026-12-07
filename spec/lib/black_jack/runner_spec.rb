@@ -1,0 +1,119 @@
+# frozen_string_literal: true
+
+RSpec.describe BlackJack::Runner do
+  let(:console) { FakeConsole.new }
+  let(:settings) { BlackJack::Settings.new(opening_account: 100, bet_per_step: 10) }
+  let(:user) { BlackJack::User.new(100) }
+  let(:comp) { BlackJack::Computer.new(100) }
+  let(:runner) { described_class.new(settings: settings, console: console, user: user, comp: comp) }
+
+  describe '#initialize' do
+    it 'создает игрока со стартовым счетом из настроек' do
+      expect(described_class.new(settings: settings, console: console).user.account).to eq(100)
+    end
+
+    it 'создает дилера со стартовым счетом из настроек' do
+      expect(described_class.new(settings: settings, console: console).comp.account).to eq(100)
+    end
+
+    it 'пот пуст в начале игры' do
+      expect(runner.betting.pot).to eq(0)
+    end
+  end
+
+  describe '#start' do
+    # Исход раунда подменяем, чтобы счета после раунда были детерминированными.
+    before do
+      allow(BlackJack::ResultCalculator).to receive(:call).and_return(:user)
+    end
+
+    context 'один раунд' do
+      before do
+        console.queue_select(:open_cards)
+        console.queue_yes(false)
+        runner.start
+      end
+
+      it 'собирает ставки с игроков' do
+        expect(console.output).to include('=== Банк: $20')
+      end
+
+      it 'выплачивает победителю пот' do
+        # 100 - ставка 10 + выигрыш 20
+        expect(user.account).to eq(110)
+      end
+
+      it 'выводит результат раунда' do
+        expect(console.output).to include('Игрок выиграл!')
+      end
+
+      it 'спрашивает, хочет ли игрок продолжить' do
+        expect(console.yes_requests).to eq(['Вы хотите продолжить?'])
+      end
+
+      it 'завершается после ответа «нет»' do
+        # Ставка взята один раз: 100 - 10 + 20 = 110, а не 120.
+        expect(user.account).to eq(110)
+      end
+    end
+
+    context 'несколько раундов' do
+      before do
+        console.queue_select(:open_cards, :open_cards)
+        console.queue_yes(true, false)
+        runner.start
+      end
+
+      it 'играет столько раундов, сколько хочет игрок' do
+        # Два раунда: (100 - 10 + 20) - 10 + 20 = 120
+        expect(user.account).to eq(120)
+      end
+    end
+
+    context 'банкротство игрока' do
+      let(:user) { BlackJack::User.new(10) }
+
+      before do
+        # Дилер выигрывает pot — счет игрока остается нулевым.
+        allow(BlackJack::ResultCalculator).to receive(:call).and_return(:comp)
+        console.queue_select(:open_cards)
+        runner.start
+      end
+
+      it 'завершает игру с сообщением' do
+        expect(console.output).to include('У вас закончились деньги. Вы не можете больше играть!')
+      end
+
+      it 'не задает вопрос «продолжить?»' do
+        expect(console.yes_requests).to be_empty
+      end
+    end
+
+    context 'банкротство дилера' do
+      let(:comp) { BlackJack::Computer.new(10) }
+
+      before do
+        console.queue_select(:open_cards)
+        runner.start
+      end
+
+      it 'завершает игру с сообщением' do
+        expect(console.output).to include('У диллера закончились деньги. Он не может больше играть!')
+      end
+    end
+
+    context 'паузы между ходами' do
+      it 'ставит паузу перед повторным запросом действия' do
+        # Детерминированная колода: игрок K+9 (19), дилер 10+7 (17).
+        cards = %w[K 9 10 7 5 5 5].map { |rank| BlackJack::Card.new(suit: '♠', rank: rank) }
+        allow(BlackJack::Deck).to receive(:new).and_return(BlackJack::Deck.new(cards))
+
+        console.queue_select(:take_card, :open_cards)
+        console.queue_yes(false)
+        runner.start
+
+        expect(console.sleep_requests).to eq([BlackJack::Runner::PAUSE_BETWEEN_MOVES])
+      end
+    end
+  end
+end
