@@ -102,6 +102,22 @@ RSpec.describe BlackJack::Runner do
       end
     end
 
+    context 'ставка, не делящая стартовый счёт нацело' do
+      let(:settings) { BlackJack::Settings.new(opening_account: 100, bet_per_step: 30) }
+
+      it 'завершается с сообщением, а не уходит в минус' do
+        # 100 / 30: счета 70 -> 40 -> 10 -> ставка ограничивается десяткой -> 0 -> конец игры.
+        console.queue_select(:open_cards, :open_cards, :open_cards, :open_cards)
+        console.queue_yes(true, true, true)
+        allow(BlackJack::ResultCalculator).to receive(:call).and_return(:comp)
+
+        runner.start
+
+        expect(user.account).to eq(0)
+        expect(console.output).to include('У вас закончились деньги. Вы не можете больше играть!')
+      end
+    end
+
     context 'паузы между ходами' do
       it 'ставит паузу перед повторным запросом действия' do
         # Детерминированная колода: игрок K+9 (19), дилер 10+7 (17).

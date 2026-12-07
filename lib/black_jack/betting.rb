@@ -11,10 +11,13 @@ module BlackJack
     end
 
     # Собрать ставки игроков в пот.
+    # Ставка ограничена счётом игрока: иначе при ставке, не делящей счёт нацело,
+    # счёт уходит в минус и банкротство не наступает.
     def place(user, comp)
-      user.account -= @bet_per_step
-      comp.account -= @bet_per_step
-      @pot += @bet_per_step * 2
+      bet = [@bet_per_step, user.account, comp.account].min
+      user.account -= bet
+      comp.account -= bet
+      @pot += bet * 2
     end
 
     # Распределить пот по итогам раунда.

@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+RSpec.describe BlackJack::Settings do
+  describe '.from_env' do
+    it 'использует дефолты 100 / 10 при пустом окружении' do
+      settings = described_class.from_env({})
+      expect(settings.opening_account).to eq(100)
+      expect(settings.bet_per_step).to eq(10)
+    end
+
+    it 'читает OPENING_ACCOUNT из окружения' do
+      settings = described_class.from_env({ 'OPENING_ACCOUNT' => '500' })
+      expect(settings.opening_account).to eq(500)
+    end
+
+    it 'читает BET_PER_STEP из окружения' do
+      settings = described_class.from_env({ 'BET_PER_STEP' => '25' })
+      expect(settings.bet_per_step).to eq(25)
+    end
+
+    it 'по умолчанию читает ENV' do
+      allow(ENV).to receive(:fetch).with('OPENING_ACCOUNT', '100').and_return('7')
+      allow(ENV).to receive(:fetch).with('BET_PER_STEP', '10').and_return('2')
+      settings = described_class.from_env
+      expect(settings.opening_account).to eq(7)
+      expect(settings.bet_per_step).to eq(2)
+    end
+  end
+end

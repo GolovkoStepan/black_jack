@@ -3,9 +3,6 @@
 
 require 'black_jack'
 
-settings = BlackJack::Settings.new(
-  opening_account: BlackJack::Settings::OPENING_ACCOUNT,
-  bet_per_step: BlackJack::Settings::BET_PER_STEP
-)
+settings = BlackJack::Settings.from_env
 
 BlackJack::Runner.new(settings: settings, console: BlackJack::Console.new).start

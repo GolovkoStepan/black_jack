@@ -30,6 +30,25 @@ RSpec.describe BlackJack::Betting do
       betting.place(user, comp)
       expect(betting.pot).to eq(40)
     end
+
+    context 'когда у игрока не хватает денег на полную ставку' do
+      let(:user) { BlackJack::User.new(5) }
+
+      it 'берёт только сколько есть на счёте' do
+        betting.place(user, comp)
+        expect(user.account).to eq(0)
+      end
+
+      it 'не даёт счёту уйти в минус' do
+        betting.place(user, comp)
+        expect(user.account).to be >= 0
+      end
+
+      it 'увеличивает пот на сумму фактических ставок' do
+        betting.place(user, comp)
+        expect(betting.pot).to eq(10)
+      end
+    end
   end
 
   describe '#settle' do

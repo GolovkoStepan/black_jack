@@ -66,12 +66,12 @@ module BlackJack
 
     # Игра окончена, если у кого-то кончились деньги.
     def bankrupt?
-      if user.account.zero?
+      if user.account <= 0
         renderer.print_msg 'У вас закончились деньги. Вы не можете больше играть!'
         return true
       end
 
-      if comp.account.zero?
+      if comp.account <= 0
         renderer.print_msg 'У диллера закончились деньги. Он не может больше играть!'
         return true
       end
