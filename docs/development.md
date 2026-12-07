@@ -5,7 +5,7 @@
 ```shell
 bundle install          # зависимости
 rake spec               # тесты + SimpleCov-отчёт в coverage/
-bundle exec rspec       # то же без SimpleCov-обёртки rake
+bundle exec rspec       # то же самое, прямой запуск RSpec (покрытие пишется в обоих случаях)
 rubocop                 # линтинг
 rake build              # собрать .gem в pkg/
 rake install            # установить гем локально
@@ -13,6 +13,10 @@ rake release            # тег + push на rubygems.org
 ```
 
 CI: `.github/workflows/ci.yml` — rubocop + rspec, Ruby 4.0.7.
+
+В собираемый гем не попадают `spec/`, `test/`, `features/` и `docs/`
+(см. исключение в `black_jack.gemspec`) — документация нужна в репозитории,
+а не в рантайме.
 
 ## Тесты
 

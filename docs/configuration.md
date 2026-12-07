@@ -30,14 +30,16 @@ bundle exec black_jack
 
 ```ruby
 BlackJack::Settings.from_env
-#=> #<data Settings opening_account=100, bet_per_step=10>
+#=> #<data BlackJack::Settings opening_account=100, bet_per_step=10>
 
 BlackJack::Settings.from_env({ 'OPENING_ACCOUNT' => '500', 'BET_PER_STEP' => '25' })
-#=> #<data Settings opening_account=500, bet_per_step=25>
+#=> #<data BlackJack::Settings opening_account=500, bet_per_step=25>
 ```
 
-Значения парсятся через `Integer()` — некорректное значение (не число)
-приведёт к ошибке на старте, а не к тихой игре с странными ставками.
+Значения проверяются: допустимы только **положительные целые**. Невалидное
+значение (не число, ноль, отрицательное) — `ArgumentError` с именем переменной
+на старте, а не молча сломанная игра (отрицательный счёт, нулевая ставка,
+рост денег при отрицательной ставке и т.п.).
 
 ## Взаимодействие настроек с игрой
 

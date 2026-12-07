@@ -25,5 +25,27 @@ RSpec.describe BlackJack::Settings do
       expect(settings.opening_account).to eq(7)
       expect(settings.bet_per_step).to eq(2)
     end
+
+    context 'с невалидными значениями' do
+      it 'падает на отрицательном OPENING_ACCOUNT' do
+        expect { described_class.from_env({ 'OPENING_ACCOUNT' => '-5' }) }
+          .to raise_error(ArgumentError, /OPENING_ACCOUNT.*положительное целое/)
+      end
+
+      it 'падает на нулевом BET_PER_STEP' do
+        expect { described_class.from_env({ 'BET_PER_STEP' => '0' }) }
+          .to raise_error(ArgumentError, /BET_PER_STEP.*положительное целое/)
+      end
+
+      it 'падает на отрицательной BET_PER_STEP' do
+        expect { described_class.from_env({ 'BET_PER_STEP' => '-10' }) }
+          .to raise_error(ArgumentError, /BET_PER_STEP.*положительное целое/)
+      end
+
+      it 'падает на нечисловом значении' do
+        expect { described_class.from_env({ 'OPENING_ACCOUNT' => 'abc' }) }
+          .to raise_error(ArgumentError, /OPENING_ACCOUNT.*целое число/)
+      end
+    end
   end
 end
